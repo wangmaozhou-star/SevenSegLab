@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SevenSegLab · 3D 仪表工作室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151719;color:#e7eaeb;font:14px "Segoe UI","Microsoft YaHei",sans-serif;display:grid;grid-template-columns:1fr 308px;height:100dvh}main{position:relative;min-width:0;min-height:0}canvas{display:block;touch-action:none;cursor:grab;width:100%;height:100%}canvas:active{cursor:grabbing}
+aside{padding:28px 24px;overflow:auto;background:#191c1f;border-left:1px solid #363a3e}h1{font-size:24px;letter-spacing:-1px;margin:0}b,output{color:#c5f774}h2{font:600 17px "Microsoft YaHei";margin:10px 0}small,footer,em{color:#a5afb4;font:12px/1.8 Consolas,monospace}section{border-top:1px solid #34383d;margin-top:22px;padding-top:18px}label{display:block;color:#c6cace;margin:0 0 16px}output{float:right;font-family:monospace}input{width:100%;accent-color:#c5f774;margin:10px 0 0}input[type=text],button{background:#252a2e;border:1px solid #3a4146;padding:10px;color:#eaf0f3;border-radius:7px;font:inherit}input[type=text]{font:22px Consolas;background:#101315}button{cursor:pointer}button:hover{border-color:#c5f774}nav{display:grid;grid-template-columns:1fr 1fr;gap:7px}#save{width:100%;background:#c5f774;font-weight:bold;color:#172014;margin:17px 0}em{position:absolute;left:18px;bottom:16px;background:#11181bc9;padding:6px 12px;border-radius:6px;pointer-events:none}input:invalid{outline:1px solid coral}
+@media(max-width:720px){body{display:block}main{height:64dvh}aside{padding:18px}em{font-size:10px}}
+aside{padding:20px 21px}section{margin-top:13px;padding-top:13px}label{margin:0 0 10px}button{padding:8px}select{width:100%;font:inherit;background:#252a2e;color:#eee;padding:8px;border:1px solid #393f44;border-radius:6px;margin:4px 0}input{margin:6px 0 0}#save{margin:10px 0}#unit{color:#c5f774}.pair{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}#reading{width:51%;margin:0;padding:6px 10px}#finish{width:55%}#shuffle{flex:1}aside small{display:block}#leads[hidden]+button{grid-column:span 2}
+#dataset{margin-top:4px}summary{cursor:pointer;color:#c5f774;padding:7px 0}
+#dataset input[type=number]{width:50%;padding:6px;background:#101315;color:white;border:1px solid #454d54;border-radius:5px}
+#dataset input[type=checkbox]{width:auto}#export{width:100%}#progress{color:#c5f774;display:block;margin-top:6px}
+dialog{background:#191c1f;color:white;border:1px solid #454d54;border-radius:10px}dialog::backdrop{background:#0006}
+</style>
+<main><canvas id="stage"></canvas><em>拖动旋转　·　滚轮缩放　·　双击复位</em></main>
+<aside><h1>SevenSeg<b>Lab</b></h1><small>3D STUDIO　/　02</small>
+<section>
+<label>设备<select id="device"><option value="field">手持万用表</option><option value="bench">台式数字表</option><option value="panel">嵌入式电流表</option><option value="climate">温控器</option><option value="scale">电子秤表头</option></select></label>
+<label>拍摄环境<select id="location"><option value="mat">电子维修垫</option><option value="wood">窗边木桌</option><option value="steel">金属工作台</option><option value="floor">混凝土地面</option><option value="studio">纯色摄影棚</option></select></label>
+<nav><button data-view="hero">斜视</button><button data-view="front">正视</button><button data-view="close">屏幕特写</button><button data-view="back">背面</button></nav></section>
+<section><label class="pair"><span id="unit"></span><input id="reading" type="text" value="12.86" maxlength="6" autocomplete="off" spellcheck="false" title="1 至 4 位数字，可带负号和小数点"></label>
+<label>光源方位<output></output><input id="light" type="range" min="-180" max="180" value="-72"></label>
+<label>玻璃反射<output></output><input id="glass" type="range" value="42"></label>
+<label>画面缩放<output></output><input id="zoom" type="range" min="65" max="340" value="100"></label></section><section>
+<div class="pair"><select id="finish" aria-label="使用痕迹"><option value="new">全新</option><option value="daily" selected>日常使用</option><option value="shop">维修车间</option><option value="old">重度磨损</option><option value="custom" disabled>自定义</option></select><button id="shuffle">更换痕迹</button></div>
+<label>外壳磨损与划痕<output></output><input id="wear" type="range"></label>
+<label>玻璃指纹<output></output><input id="prints" type="range"></label>
+<label>表面灰尘<output></output><input id="dust" type="range"></label>
+<nav><button id="leads">收起表线</button><button id="reset">重置参数</button></nav>
+<button id="save">保存渲染图 PNG</button><details id="dataset"><summary>批量导出与标注</summary>
+<label class="pair">张数（1–100）<input id="count" type="number" min="1" max="100" value="10" required></label>
+<label class="pair">随机种子<input id="seed" type="number" min="0" max="4294967295" value="51" required></label>
+<label><input type="checkbox" id="numbers" checked> 随机数字，保留符号和小数位</label>
+<label><input type="checkbox" id="lighting" checked> 随机光源方位</label>
+<small>首张使用当前画面，后续保持机位。<br>含 JPEG、JSONL、CSV 与配置。</small>
+<button id="export">下载标注包 ZIP</button><small id="progress" role="status"></small></details>
+<dialog id="busy"><p id="done"></p><button id="cancel">取消生成</button></dialog><footer>本地 WebGL 渲染 · 概念样机<br>单指旋转，双指捏合缩放</footer></section></aside>
+<script src="three.min.js"></script><script src="model.js"></script><script src="assets.js"></script><script src="patina.js"></script><script src="instruments.js"></script><script src="locations.js"></script><script src="studio.js"></script><script src="zip.js"></script><script src="dataset.js"></script></html>

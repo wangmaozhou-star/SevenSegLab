@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SevenSegLab · 七段屏合成实验室</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="33" height="38" viewBox="0 0 33 38" fill="currentColor"><path d="M6 1H31L26 6H10ZM27 7l5-5-2 15-3 2-2-3zM24 22l3-2 2 3-2 13-5-5z"/><path opacity=".27" d="M6 3l4 5-2 8-3 3-2-3zM8 17h15l2 2-3 3H8l-2-3zM3 21l4 3-2 7-5 5zM2 37l5-5h13l5 5z"/></svg>SevenSeg<span>Lab</span></div>
+<span class="subtitle">七段屏合成实验室</span><div class="spacer"></div>
+<button id="help" class="ghost" data-icon="help">使用说明</button><button id="batch" class="primary" data-icon="box">批量生成</button>
+</div></header>
+<main class="wrap">
+<div class="left">
+<section class="preview">
+<div class="row top"><h2><i></i>实时预览</h2><span class="spacer"></span><button class="ghost" id="marks" aria-pressed="false" data-icon="focus">标注</button>
+<button id="clean" class="ghost" aria-pressed="false" data-icon="compare">原图</button>
+<button id="snap" title="下载当前图像及标注" data-icon="download">下载样本</button></div>
+<div class="stage"><span class="cross tl">+</span><span class="cross tr">+</span><span class="cross bl">+</span><span class="cross br">+</span>
+<canvas id="view" width="800" height="420" aria-label="七段屏实时效果"></canvas>
+<div id="hint">拖动画面调整视角 · Shift + 拖动旋转</div><div id="badge" hidden>清晰原图</div></div>
+<div class="row foot"><span id="dim"></span><span id="type"></span><span id="truth"></span><span class="spacer"></span><span id="state"></span></div>
+</section>
+<section class="presets"><div class="row"><nav id="categories" aria-label="场景分类"><button>精选</button><button>液晶</button><button>数码</button><button>极端</button><button>设备</button></nav><div class="spacer"></div><button class="ghost" id="random" data-icon="dice">随机场景</button></div><div id="scenes"></div></section>
+</div>
+<section class="panel">
+<div class="row"><h2 data-icon="settings">生成参数</h2><div class="spacer"></div><select id="bodyStyle" aria-label="机身类型"><option value="field">手持万用表</option><option value="bench">台式仪表</option><option value="panel">嵌入面板</option><option value="climate">温控器</option><option value="scale">电子秤</option><option value="module">独立屏幕</option></select><button id="reset" class="ghost" data-icon="reset">重置</button></div>
+<div class="entry"><label>显示读数<div class="read"><input id="text" maxlength="10" autocomplete="off" spellcheck="false"><button id="dice" title="随机读数" aria-label="随机读数" data-icon="dice"></button></div></label><label>单位<select id="unit"><option>V</option><option>mV</option><option>A</option><option>mA</option><option>°C</option><option>kg</option><option>g</option><option>Hz</option><option>Ω</option><option value="">无</option></select></label></div>
+<div id="warning" role="alert" hidden>输入 1–8 位数字，可带负号与一个小数点。</div>
+<div class="choices"><div id="modes"><button>LCD</button><button>LED</button></div><div id="colors"></div></div>
+<nav id="tabs"><button>显示</button><button>视角</button><button>光线</button><button>干扰</button></nav>
+<div id="quick"></div><div id="sliders"></div>
+<div class="row seed">随机种子<input id="seed" type="number" min="0" max="4294967295" step="1"><button class="ghost" id="newseed" data-icon="dice" title="更换随机种子" aria-label="更换随机种子"></button></div>
+</section></main>
+<footer class="wrap"><span>SevenSegLab　/　v0.3</span><div class="spacer"></div>本地生成 · 图片与标注不上传</footer>
+<dialog id="export"><div class="row"><h2>批量生成数据集</h2><div class="spacer"></div><button data-close class="ghost" aria-label="关闭">✕</button></div>
+<form id="job"><div class="entry"><label>样本数量<input id="count" type="number" min="1" max="2000" value="100" required></label><label>图像格式<select id="format"><option>JPEG</option><option>PNG</option></select></label></div>
+<label>场景策略<select id="strategy"><option value="jitter">在当前参数附近变化</option><option value="custom">自定义参数范围</option><option value="fixed">固定当前参数</option><option value="all">混合全部预设与屏幕类型</option></select></label>
+<div id="ranges" hidden>
+ <p>勾选要随机的参数，填写最小值和最大值。未勾选的参数沿用当前设置。</p>
+ <div id="bounds"></div>
+</div>
+<label>读数策略<select id="values"><option value="random">随机位数、负号和小数点</option><option value="same">保留格式，随机数字</option><option value="locked">固定当前读数</option></select></label>
+<label class="check"><input id="pairs" type="checkbox">附带同一读数的正视清晰图</label>
+<p>ZIP 包含图片、JSONL 详细标注、CSV 索引和生成配置。<span id="first">首张沿用当前样本，之后按策略变化。</span>浏览器每批最多 2,000 张。</p>
+<progress value="0" max="100"></progress><div class="row actions"><span id="status" role="status"></span><div class="spacer"></div><button id="stop" type="button">取消</button><button class="primary" id="go" data-icon="download">生成并下载 ZIP</button></div></form></dialog>
+<dialog id="guide"><div class="row"><h2>使用说明</h2><div class="spacer"></div><button data-close class="ghost" aria-label="关闭">✕</button></div>
+<h3>01　调出一块屏幕</h3><p>选一个场景，输入读数，切换屏幕与颜色。拖动参数即时预览，双击滑块恢复默认值。设备预设会设置单位，在生成参数旁单独换机身可保留单位。在预览区像拨动球体一样转动机身，靠近边缘拖动可同时改变画面旋转角，按住 Shift 横拖旋转。双击画面回到正视。「显示」里的字形和「视角」里的机位可以分别套用。点击绿色数值可精确输入。相同种子会固定随机纹理、裂纹和水滴的位置。</p>
+<h3>02　核对标注</h3><p>「标注」显示青色字符槽与粉色小数点。「原图」切换到相同读数的正视清晰图。下载始终使用当前参数，不包含预览线框。标注表示投影位置，遮挡或水滴下的实际可见轮廓可能不同。</p>
+<h3>03　生成数据集</h3><p>需要与预览一致的单张数据，点「下载样本」。批量包中 target 保存设定字符串，含前导零。强干扰样本标为待核验，完全过曝光屏标为拒读。这两类的 expected 为空。自动分级仅用于筛查，不能保证图片一定可读。</p></dialog>
+<script src="renderer.js"></script><script src="devices.js"></script><script src="orbit.js"></script><script src="zip.js"></script><script src="app.js"></script></body></html>
