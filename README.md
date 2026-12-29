@@ -1,5 +1,9 @@
 # SevenSegLab
 
+**在线体验**　[2D 编辑器](https://wangmaozhou-star.github.io/SevenSegLab/)　·　[3D 仪表工作室](https://wangmaozhou-star.github.io/SevenSegLab/meter3d/)
+
+直接在浏览器里生成和下载样本，数据在本机处理。3D 模式需要 WebGL。
+
 **离线生成七段数码管和液晶仪表图像，并导出读数、字符四角坐标和小数点位置。** 可用于仪表 OCR 数据合成、模型测试和误差分析。
 
 Offline seven-segment display simulator and synthetic OCR dataset generator. Includes a 2D editor, a WebGL studio and Python scripts.

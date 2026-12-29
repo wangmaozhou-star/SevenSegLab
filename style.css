@@ -37,3 +37,5 @@ dialog{width:min(470px,94%);padding:22px;box-shadow:0 28px 70px #0008;max-height
 #bodyStyle{margin:0 6px 0 0;width:auto;height:32px;font-size:13px;padding:0 6px}
 @media(max-width:990px){#categories button{padding:0 4px}#random svg{display:none}}
 @media(max-width:390px){#categories{gap:0}#bodyStyle{max-width:110px}#random{padding:0 2px}}
+.studio-link{color:var(--green);white-space:nowrap;text-underline-offset:4px;margin-right:6px}
+@media(max-width:480px){.studio-link{font-size:13px;margin:0}.studio-link span{display:none}.bar{flex-wrap:wrap;height:auto;min-height:62px;padding:6px 0}}
